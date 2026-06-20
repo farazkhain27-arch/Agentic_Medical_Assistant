@@ -1,0 +1,55 @@
+{
+  "_comment": "Reference ECS service definitions. Replace placeholders (subnets, security groups, target group ARNs) with values from your VPC setup before applying. Apply with: aws ecs create-service --cli-input-json file://backend-service.json",
+  "backend_service": {
+    "cluster": "medical-triage-cluster",
+    "serviceName": "medical-triage-backend-svc",
+    "taskDefinition": "medical-triage-backend",
+    "desiredCount": 2,
+    "launchType": "FARGATE",
+    "networkConfiguration": {
+      "awsvpcConfiguration": {
+        "subnets": ["subnet-PRIVATE_SUBNET_1", "subnet-PRIVATE_SUBNET_2"],
+        "securityGroups": ["sg-BACKEND_SECURITY_GROUP"],
+        "assignPublicIp": "DISABLED"
+      }
+    },
+    "loadBalancers": [
+      {
+        "targetGroupArn": "arn:aws:elasticloadbalancing:REGION:ACCOUNT_ID:targetgroup/medical-triage-backend-tg/XXXX",
+        "containerName": "backend",
+        "containerPort": 8000
+      }
+    ],
+    "healthCheckGracePeriodSeconds": 30,
+    "deploymentConfiguration": {
+      "maximumPercent": 200,
+      "minimumHealthyPercent": 100
+    }
+  },
+  "frontend_service": {
+    "cluster": "medical-triage-cluster",
+    "serviceName": "medical-triage-frontend-svc",
+    "taskDefinition": "medical-triage-frontend",
+    "desiredCount": 2,
+    "launchType": "FARGATE",
+    "networkConfiguration": {
+      "awsvpcConfiguration": {
+        "subnets": ["subnet-PRIVATE_SUBNET_1", "subnet-PRIVATE_SUBNET_2"],
+        "securityGroups": ["sg-FRONTEND_SECURITY_GROUP"],
+        "assignPublicIp": "DISABLED"
+      }
+    },
+    "loadBalancers": [
+      {
+        "targetGroupArn": "arn:aws:elasticloadbalancing:REGION:ACCOUNT_ID:targetgroup/medical-triage-frontend-tg/XXXX",
+        "containerName": "frontend",
+        "containerPort": 80
+      }
+    ],
+    "healthCheckGracePeriodSeconds": 30,
+    "deploymentConfiguration": {
+      "maximumPercent": 200,
+      "minimumHealthyPercent": 100
+    }
+  }
+}
